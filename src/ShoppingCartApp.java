@@ -109,12 +109,26 @@ public class ShoppingCartApp {
         productPanel.repaint();
     }
 
+     private void recalculateTotal() {
+        total = 0.0;
+
+        for (Product item : cartItems) {
+            total += item.price;
+        }
+
+        // Safety check to avoid -0.00
+        if (Math.abs(total) < 0.0001) {
+            total = 0.0;
+        }
+
+        updateTotal();
+    }
+
 
     // Adds a product to the cart panel and updates the total sum
     // Also adds a click-to-remove feature
     private void addToCart(Product product) {
         cartItems.add(product);
-        total += product.price;
 
         JLabel itemLabel = new JLabel(product.name + " - $" + product.price);
         itemLabel.setFont(mainFont);
@@ -126,21 +140,14 @@ public class ShoppingCartApp {
             public void mouseClicked(java.awt.event.MouseEvent e) {
                 cartItems.remove(product);
                 cartPanel.remove(itemLabel);
-                total -= product.price;
-
-                // Prevent floating point display like -0.00
-                if (Math.abs(total) < 0.0001) {
-                    total = 0.0;
-                }
-
-                updateTotal();
+                recalculateTotal();
                 cartPanel.revalidate();
                 cartPanel.repaint();
             }
         });
 
         cartPanel.add(itemLabel);
-        updateTotal();
+        recalculateTotal();
         cartPanel.revalidate();
         cartPanel.repaint();
     }
@@ -149,8 +156,7 @@ public class ShoppingCartApp {
     private void clearCart() {
         cartItems.clear();
         cartPanel.removeAll();
-        total = 0.0;
-        updateTotal();
+        recalculateTotal();
         cartPanel.revalidate();
         cartPanel.repaint();
     }
